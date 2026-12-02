@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "systrack-explorer",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "Discover a SysTrack tenant, explore its capability graph, and investigate data with your existing AI orchestrator.",
   "author": { "name": "dsalinasd1" },
   "repository": "https://github.com/dsalinasd1/systrack-explorer",

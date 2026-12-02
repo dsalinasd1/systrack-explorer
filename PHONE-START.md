@@ -1,64 +1,41 @@
-# Use SysTrack Explorer from your phone
+# Start SysTrack Explorer from a fresh Codex account
 
-Run Explorer inside a **Codex Cloud task**. Codex runs the tools; you use the conversation on your phone. You do not need a PC, a phone terminal, or a local download.
+Codex runs Explorer in a cloud task; you use the conversation on your phone. The [public package](https://github.com/dsalinasd1/systrack-explorer) requires no GitHub account, repository invitation, previous chat history, or installed SysTrack skill. You supply your own SysTrack connection.
 
-This repository contains the toolkit and setup instructions. It does **not** automatically create or publish a Codex Cloud environment. Uploading the ZIP to an ordinary chat does not establish an execution environment or a SysTrack connection.
+Your account needs cloud execution capabilities. Fresh-account phone onboarding has not yet been validated end to end. An ordinary chat attachment does not install the tools or grant execution.
 
-## Start now
+## 1. Let Codex prepare the package
 
-1. Open **Codex** on mobile.
-2. Select **Default environment**, if available, or a published environment you can use.
-3. Send this message:
+Open **Codex** on mobile and select **Default environment**, if available, or a published environment you can use. Send this prompt:
 
-> Clone my private GitHub repository `dsalinasd1/systrack-explorer`, read `PHONE-START.md`, and follow its cloud startup instructions. Prepare SysTrack Explorer and run its offline demo. Then help me add my SysTrack connection settings through the environment's secure settings. Do not ask me to paste an API key into chat.
+> Set up SysTrack Explorer from https://github.com/dsalinasd1/systrack-explorer for this fresh account. Download and extract a versioned release ZIP and verify its supplied checksum, or check out the public repository without GitHub sign-in. Read START-HERE.md and skills/systrack-explorer/SKILL.md. Follow the cloud guide, prepare Node.js 24, and run the offline demo. Help me configure my own SysTrack connection through secure settings, inspect the connection plan, and run discovery when configured. Never request an API key in chat. Report actual readiness and missing host capabilities.
 
-Connect GitHub if prompted and grant access to this repository. The cloud task needs its own GitHub access; a local computer's connection is not automatically transferred.
+Codex performs the download and commands. You do not need to clone anything yourself, use a phone terminal, or use a PC. If no cloud environment is available, resolve that account requirement first; an Enterprise workspace may require administrator access. The package does not create a cloud environment. [Codex Cloud guidance](https://learn.chatgpt.com/docs/environments/cloud-environments).
 
-If an appropriate environment is not available, use the reusable setup below. Enterprise workspaces may require access to a published environment from an administrator.
+## 2. Configure your own SysTrack connection
 
-## Add the connection once
-
-In the environment configuration, choose **Manage** beside **Environment variables** or **HTTP secrets** and supply:
+Once the task can run the toolkit, open its environment configuration. Choose **Manage** beside **Environment variables** or **HTTP secrets** and supply:
 
 | Key | Type | Value |
 |---|---|---|
-| `SYSTRACK_BASE_URL` | Environment variable | The intended HTTPS API origin, without an application path |
-| `SYSTRACK_TENANT_ID` | Environment variable | The expected tenant UUID |
-| `SYSTRACK_API_KEY` | HTTP/network secret | A SysTrack Read-Only API key |
+| `SYSTRACK_BASE_URL` | Environment variable | Your HTTPS API origin, without an application path |
+| `SYSTRACK_TENANT_ID` | Environment variable | Your expected tenant UUID |
+| `SYSTRACK_API_KEY` | HTTP/network secret | Your SysTrack Read-Only API key |
 
-For the HTTP secret, set **Allowed domains** to the exact SysTrack API hostname. Use HTTPS on port 443. Keep this key separate from any direct environment variable with the same name. If the environment requests a personal value, enter it in **Add personal secrets** and choose **Save and start**. Personal vault is also available under **Settings → Codex Cloud → Personal vault**.
+Limit the secret's **Allowed domains** to the exact SysTrack API hostname, using HTTPS on port 443. Do not create a direct variable with the same key name. If prompted for a personal value, use **Add personal secrets → Save and start**. Personal values are also managed in **Settings → Codex Cloud → Personal vault**.
 
-Enter the key only in those secure settings. Do not send it as a chat message. The program receives a placeholder; the cloud proxy substitutes the credential for the allowed HTTPS destination. Normal environment variables do not automatically allow network destinations, so check the saved network policy too.
+Enter the key only in secure settings. The proxy substitutes it for the allowed destination; the toolkit receives a placeholder. Check the environment's network policy too. The API must be reachable from this cloud environment. [Configuration and network secrets](https://learn.chatgpt.com/docs/environments/cloud-environments).
 
-Then tell Codex:
+Codex inspects `connect --plan`, then runs `connect` through the cloud launcher. Explorer verifies the returned tenant identity before continuing discovery. The offline demo and a saved profile do not prove a live connection.
 
-> Connect to SysTrack with the cloud launcher, run discovery, and explain what this tenant can answer with my current access.
+## 3. Ask questions
 
-The API origin must be reachable from the cloud environment. Explorer verifies the returned tenant UUID before proceeding. A successful offline demo does not establish a live connection.
+After Codex reports the discovery result, try:
 
-## Reuse from your phone
+> What can my tenant answer with this access? Explain which data is on endpoints, which is available centrally, and what remains unverified.
 
-Continue the same cloud chat to reuse its files and discovered graph. A new task has separate working files; tell it to connect and discover again. Private connection profiles and results belong in the task's `~/.systrack-explorer` directory, outside the repository.
+Continue the same cloud task to reuse its files and observations. Settings belong to the chosen environment; new tasks have separate working files. Use the startup prompt again if the package is absent, then connect and discover afresh.
 
-For a named environment you can select repeatedly, open ChatGPT on the web or the desktop app:
+Keep private profiles and results in `~/.systrack-explorer`, outside shared source. If you later publish a reusable environment, include the toolkit and runtime, and exclude private tenant profiles and discovery results from its filesystem snapshot. Confirm publication before treating it as reusable. [Task state and publication](https://learn.chatgpt.com/docs/environments/cloud-environments).
 
-1. Choose **Work in → Cloud → Select environment → Create environment**. Alternatively, open **Settings → Codex Cloud → Environments → Create environment**.
-2. Select `dsalinasd1/systrack-explorer`, then **Get started**.
-3. Ask Codex to follow the cloud startup instructions below, use a current Node.js 24 runtime, and prepare the offline demo.
-4. Configure the values and network access above. Keep **Who can use** set to **Only me** for your private setup.
-5. Review the setup report and publish the prepared toolkit. Keep private tenant profiles and discovery results out of the published filesystem snapshot and source control.
-6. After **Environment published** appears, start a new task in it. Connect and discover in that task, then continue from your phone.
-
-You can use the web setup from a phone browser when it is not exposed in the mobile app. Saving configuration and publishing the environment are separate steps. Treat the environment as available only after publication is confirmed.
-
-## Cloud startup instructions for the orchestrator
-
-Read [the self-contained cloud guide](skills/systrack-explorer/references/cloud.md), then the [shared skill](skills/systrack-explorer/SKILL.md).
-
-Use a current Node.js 24 runtime. Run `doctor` and the offline demo before live work. For live commands, use `scripts/cloud.mjs` inside the skill rather than invoking its local launcher directly. The cloud launcher enables supported environment-proxy handling needed for network-secret substitution.
-
-Use `connect --plan` to inspect the configured origin and tenant without using a credential or making a request. `connect` creates or reuses the private `cloud` profile and performs discovery. Ask only for missing non-secret settings in conversation; direct the user to secure settings for the API key.
-
-Confirm environment publication and live discovery separately. Keep the beta limits explicit: reviewed reads and discovery are available; remote actions are cataloged but not executed.
-
-Source: [Codex Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments), including mobile tasks, environment publication, personal values, networking, and task state.
+The beta supports reviewed reads and discovery. Remote actions are cataloged for planning; its CLI does not execute them. The [cloud guide](skills/systrack-explorer/references/cloud.md) contains the commands and readiness checks.

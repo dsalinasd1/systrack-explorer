@@ -1,22 +1,24 @@
 # SysTrack Explorer
 
-**Beta 0.1.0-beta.2** · A portable SysTrack knowledge, capability graph, and discovery toolkit for Codex, Claude Code, and other tool-capable orchestrators.
+**Beta 0.1.0-beta.3** · A portable SysTrack knowledge, capability graph, and discovery toolkit for Codex, Claude Code, and other tool-capable orchestrators.
 
 Your chosen orchestrator supplies the reasoning. Explorer supplies SysTrack architecture, API evidence, credential guidance, a searchable reference graph, and deterministic local tools. It connects directly to the configured SysTrack tenant. It has no model dependency or hosted gateway requirement.
 
 The beta supports reference lookup, synthetic discovery, tenant identity checks, bounded discovery reads, and selected direct reads. It catalogs remote-action capabilities and their workflow; **the beta CLI does not execute automations or configuration changes**. The shipped reference is broader than its executable adapter coverage.
 
-## Use it from your phone
+## Start with a new Codex account
 
-Open **Codex** on mobile, choose a cloud environment, and ask it to clone `dsalinasd1/systrack-explorer` and follow [PHONE-START.md](PHONE-START.md). Codex runs the tools; you supply the SysTrack connection settings through secure environment settings and use the conversation. A PC or phone terminal is not required.
+Follow [PHONE-START.md](PHONE-START.md) from Codex on your phone. The startup prompt tells Codex to obtain the package from the [public repository](https://github.com/dsalinasd1/systrack-explorer), read its instructions, and prepare the tools. Public downloads require no GitHub account or repository access grant. You do not need prior chat history, an installed SysTrack skill, or the author's environment.
 
-The [phone and cloud guide](PHONE-START.md) covers first use, a reusable published environment, and the secure API-key setup. This repository prepares the toolkit; it does not automatically create a Codex Cloud environment. Live cloud commands use the included `cloud.mjs` launcher so requests use the cloud proxy.
+The intended flow is: let Codex prepare the package in a cloud task, configure **your own** SysTrack connection through secure settings, then ask questions. Codex runs the commands; you do not need a PC or phone terminal. Your account must have access to a cloud execution environment, and the SysTrack API must be reachable from it.
+
+**Fresh-account phone onboarding has not yet been validated end to end.** This package does not provision a cloud environment, and attaching a ZIP to an ordinary chat does not install it or grant execution. The guide describes the required checks and the secure connection procedure. Live cloud commands use the included `cloud.mjs` launcher.
 
 ## Try the beta locally
 
 Requirements: Node.js 22 or later, a terminal, and an orchestrator that can read local files and execute tools. No runtime package installation is required.
 
-Clone the private repository using your existing GitHub access, or extract a release ZIP:
+Extract a [release ZIP](https://github.com/dsalinasd1/systrack-explorer/releases), or clone the public repository:
 
 ```text
 git clone https://github.com/dsalinasd1/systrack-explorer.git

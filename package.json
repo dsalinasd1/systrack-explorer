@@ -1,6 +1,6 @@
 {
   "name": "systrack-explorer",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "Portable SysTrack knowledge, capability graph, and tenant discovery for AI orchestrators.",
   "private": true,
   "type": "module",

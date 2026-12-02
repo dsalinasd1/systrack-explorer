@@ -15,6 +15,8 @@ Search `catalog search TERM`, inspect the returned entry with `catalog show ID`,
 
 ## Status dimensions
 
+The full reference catalog is distributed, including all 14 vendor-designated internal-only entries. Those entries are available for inspection and planning. `observed-private` describes an API observed in native application implementation without a verified supported integration contract; it is not a classification of customer data or a confidentiality claim. `internalOnly` preserves the vendor documentation's designation. Neither label hides catalog entries.
+
 | Dimension | Meaning |
 |---|---|
 | Documented | An identified source describes the operation |

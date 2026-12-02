@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.3 — 2026-12-02
+
+- Public distribution and onboarding for a fresh Codex account, using one repository link without requiring the recipient to connect GitHub.
+- The full 596-capability catalog remains available, including 14 vendor-designated internal-only entries. Source labels describe integration evidence, not confidentiality or permission to execute.
+- Each user supplies their own tenant configuration through host settings; credentials and discovered tenant state remain outside the package.
+
 ## 0.1.0-beta.2 — 2026-12-02
 
 - Phone-first Codex Cloud setup guide and a reusable startup prompt; the host runs the tools while the phone supplies the interface.
