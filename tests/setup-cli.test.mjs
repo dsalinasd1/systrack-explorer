@@ -58,7 +58,7 @@ test('a copied skill launches the form and supports session reads with no creden
     if (status.state !== 'connecting') break;
     await wait(20);
   }
-  assert.equal(status.state, 'connected');
+  assert.equal(status.state, 'connected', JSON.stringify(status));
   assert.equal(status.result.mode, 'synthetic');
   const read = await run(['read', '--profile', 'demo', '--operation', 'observed:tenant-identity']);
   assert.equal(read.mode, 'synthetic');

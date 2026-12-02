@@ -160,11 +160,18 @@ test('wrong tenant persists no profile or discovery artifacts, then accepts a va
   const failed = await completed(setup);
   assert.equal(failed.state, 'error');
   assert.equal(failed.error.code, 'TENANT_MISMATCH');
+  assert.equal(failed.baseUrl, origin);
+  assert.equal(failed.tenantId, TENANT);
+  assert.equal(JSON.stringify(failed).includes(KEY), false);
   assert.deepEqual((await readdir(stateDir)).sort(), ['sessions']);
   assert.equal((await fileContents(stateDir)).includes(KEY), false);
   behavior.tenant = TENANT;
   await submit(setup, { baseUrl: origin, tenantId: TENANT, apiKey: KEY });
   assert.equal((await completed(setup)).state, 'connected');
+  const invalid = await submit(setup, { baseUrl: 'https://' + KEY + '@synthetic-tenant.invalid', tenantId: TENANT, apiKey: KEY });
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.text.includes(KEY), false);
+  assert.equal(JSON.stringify(await status(setup)).includes(KEY), false);
 });
 
 test('existing profile origin mismatch is rejected before sending the newly entered key', async t => {
@@ -173,7 +180,11 @@ test('existing profile origin mismatch is rejected before sending the newly ente
   const upstream = fixture();
   const { setup } = await start(t, { stateDir, clientOptions: { fetchImpl: upstream.fetchImpl } });
   await submit(setup, { baseUrl: 'https://different.invalid', tenantId: TENANT, apiKey: KEY });
-  assert.equal((await completed(setup)).error.code, 'CONNECTION_PROFILE_MISMATCH');
+  const failed = await completed(setup);
+  assert.equal(failed.error.code, 'CONNECTION_PROFILE_MISMATCH');
+  assert.equal(failed.baseUrl, 'https://different.invalid');
+  assert.equal(failed.tenantId, TENANT);
+  assert.equal(JSON.stringify(failed).includes(KEY), false);
   assert.equal(upstream.calls.length, 0);
 });
 
@@ -205,6 +216,9 @@ test('oversized and concurrent connect requests are bounded; errors never echo e
   assert.equal(big.text.includes(KEY), false);
   const first = await submit(setup, { baseUrl: origin, tenantId: TENANT, apiKey: KEY });
   assert.equal(first.status, 202);
+  assert.equal(first.json.baseUrl, origin);
+  assert.equal(first.json.tenantId, TENANT);
+  assert.equal(first.text.includes(KEY), false);
   assert.equal((await submit(setup, { baseUrl: origin, tenantId: TENANT, apiKey: KEY })).status, 409);
   release();
   assert.equal((await completed(setup)).state, 'connected');

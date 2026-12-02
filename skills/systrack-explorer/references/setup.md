@@ -28,6 +28,8 @@ node <skill-directory>/scripts/cloud.mjs setup status
 
 Wait for `state: connected`; otherwise report the actual error or missing input. Read the returned discovery result and the profile's `READINESS.md`. A successful connection can still have permission-blocked or unverified capabilities; report those limits. Then answer the user's SysTrack questions.
 
+On a network failure, use the validated `baseUrl` in setup status to check the host's outbound policy and proxy configuration. If the intended SysTrack hostname is missing, use the host's supported configuration request to add that exact destination, preserving existing grants and completing any required host review. Test after the change, then have the user retry the form; failed setup clears the key. Do not ask the user to repeat configuration that status already supplies, request unrestricted internet access, disable TLS, or guess a different tenant origin.
+
 The standard commands use the active form session automatically:
 
 ```text

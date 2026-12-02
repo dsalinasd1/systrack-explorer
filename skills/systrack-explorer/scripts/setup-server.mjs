@@ -173,7 +173,8 @@ export async function startSetup({ profileName = 'cloud', stateDir = DEFAULT_STA
         baseUrl: boundProfile.baseUrl, tenantId: boundProfile.tenantId, result };
     } catch (error) {
       key = null; boundProfile = null;
-      if (!closed) status = { state: 'error', profile: profileName, mode, expiresAt, error: safeError(error) };
+      if (!closed) status = { state: 'error', profile: profileName, mode, expiresAt,
+        ...(mode === 'live' ? { baseUrl: input.baseUrl, tenantId: input.tenantId } : {}), error: safeError(error) };
     } finally {
       if (input && Object.hasOwn(input, 'apiKey')) input.apiKey = '';
       busy = false;
@@ -245,12 +246,14 @@ export async function startSetup({ profileName = 'cloud', stateDir = DEFAULT_STA
           } else {
             if (Object.keys(input).length !== 3 || !['baseUrl', 'tenantId', 'apiKey'].every(name => typeof input[name] === 'string')) denied('CONNECTION_INPUT_INVALID', 'Enter the tenant URL, tenant UUID, and API key.');
             input.baseUrl = input.baseUrl.trim(); input.tenantId = input.tenantId.trim();
-            validateProfile({ schemaVersion: 1, name: profileName, baseUrl: input.baseUrl, tenantId: input.tenantId, credential: { kind: 'systrack-api-key', env: 'SYSTRACK_API_KEY' } });
+            const validated = validateProfile({ schemaVersion: 1, name: profileName, baseUrl: input.baseUrl, tenantId: input.tenantId, credential: { kind: 'systrack-api-key', env: 'SYSTRACK_API_KEY' } });
+            input.baseUrl = validated.baseUrl; input.tenantId = validated.tenantId;
             if (input.apiKey.length < 8 || input.apiKey.length > 8192 || /[\r\n]/.test(input.apiKey)) denied('CONNECTION_INPUT_INVALID', 'Enter a valid API key.');
           }
           if (busy) denied('SESSION_BUSY', 'Setup is already running. Check its status.', 409);
           busy = true; key = null; boundProfile = null;
-          status = { state: 'connecting', profile: profileName, mode, expiresAt };
+          status = { state: 'connecting', profile: profileName, mode, expiresAt,
+            ...(mode === 'live' ? { baseUrl: input.baseUrl, tenantId: input.tenantId } : {}) };
           json(response, 202, statusValue());
           pending = executeConnect(input);
           return;
