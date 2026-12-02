@@ -1,6 +1,6 @@
 # Codex Cloud startup
 
-Use this guide when Explorer runs in Codex Cloud, including tasks started or continued from a phone. The orchestrator executes the commands. The user only supplies configuration through the host UI and asks questions.
+For normal first use, follow [guided setup](setup.md): the orchestrator starts and opens a connection form, and the user fills in three fields. This guide also covers the alternative host-managed credential workflow. Use the cloud launcher for all live cloud requests.
 
 Treat first use as a fresh account: no inherited conversation, installed skill, GitHub connection, or tenant state. The package does not provision a cloud environment. Confirm that the task is actually running in Codex Cloud, can access the package files, and can execute commands before describing it as ready. An ordinary chat attachment does not establish execution. Fresh-account phone onboarding has not yet been validated end to end; a local test or synthetic fixture establishes only that test's result.
 
@@ -18,9 +18,9 @@ node <skill-directory>/scripts/cloud.mjs discover --demo
 
 The demo makes no network requests and contains no live tenant data. No background service is required. Reading the shared skill and running its included scripts is sufficient for a capable cloud task; an additional local-machine plugin installation is not required. If package download, command execution, or secure credential configuration is unavailable, report the specific missing capability instead of claiming installation or connection.
 
-## Request configuration
+## Host-managed secrets alternative
 
-The cloud launcher reads:
+Use this alternative only when the user prefers the host's vault or environment settings over the session form. The cloud launcher reads:
 
 | Setting | Host configuration |
 |---|---|

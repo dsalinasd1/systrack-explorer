@@ -11,7 +11,7 @@ export async function releaseFiles(root = ROOT) {
   const entries = [];
   async function walk(path) {
     const name = relative(root, path).replaceAll('\\', '/');
-    if (/(?:^|\/)(?:profiles|environments|captures|node_modules|dist|\.git|\.systrack-explorer|\.demo-state)(?:\/|$)/i.test(name) ||
+    if (/(?:^|\/)(?:profiles|environments|sessions|captures|node_modules|dist|\.git|\.systrack-explorer|\.demo-state)(?:\/|$)/i.test(name) ||
         (name !== 'skills/systrack-explorer/catalog/credentials.json' && /(?:^|\/)(?:\.env(?:\..*)?|.*\.local\.json|id_rsa|id_ed25519|credentials(?:\..*)?|token(?:\..*)?)$/i.test(name))) {
       throw new Error('Private state or credentials cannot be packaged: ' + name);
     }

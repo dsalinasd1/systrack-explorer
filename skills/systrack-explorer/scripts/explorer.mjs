@@ -6,12 +6,16 @@ import { VERSION, ExplorerError, DEFAULT_STATE_DIR, initProfile, loadProfile, lo
   discover, discoveryPlan, readOperation, doctor, routeForOperation } from './runtime.mjs';
 import { DEMO_PROFILE, DEMO_ENV, demoFetch } from './demo.mjs';
 import { connect } from './connection.mjs';
+import { requestSession } from './session.mjs';
 
 const HELP = `SysTrack Explorer ${VERSION}
 
 Commands (Node.js 22 or newer):
   help
   doctor
+  setup [--profile NAME] [--state-dir DIR] [--port PORT] [--host ADDRESS] [--public-url HTTPS_PREVIEW_ORIGIN]
+  setup --demo [--state-dir DIR] [--port PORT]
+  setup status [--profile NAME] [--state-dir DIR]
   connect [--profile NAME] [--state-dir DIR] [--plan]
   init --profile NAME --base-url HTTPS_ORIGIN --tenant-id UUID --key-env ENV_NAME [--state-dir DIR]
   catalog search TERM
@@ -21,8 +25,9 @@ Commands (Node.js 22 or newer):
   discover --demo [--state-dir DIR]
   read --profile NAME --operation OPERATION_ID [--params JSON_FILE] [--query JSON_FILE] [--state-dir DIR]
 
-Credentials are read only from the named environment variable. Never pass a key as a CLI argument.
-connect reads SYSTRACK_BASE_URL, SYSTRACK_TENANT_ID, and SYSTRACK_API_KEY from host settings; its default profile is cloud.
+setup opens a connection form and keeps the API key in the running session's memory. Never pass a key as a CLI argument.
+read and discover use an active form session, or the profile's named environment variable.
+connect refreshes an active form session, or reads SYSTRACK_BASE_URL, SYSTRACK_TENANT_ID, and SYSTRACK_API_KEY from host settings.
 The default private state directory is ~/.systrack-explorer. Discovery does not execute actions or invoke AI.
 The demo is fully synthetic, requires no credentials, and makes no network requests.
 `;
@@ -69,8 +74,36 @@ export async function runCli(args, { print = value => console.log(typeof value =
   if (Number(process.versions.node.split('.')[0]) < 22) throw new ExplorerError('UNSUPPORTED_NODE', 'Install Node.js 22 or newer.');
   const stateDir = flags['state-dir'] ?? DEFAULT_STATE_DIR;
   switch (words[0]) {
+    case 'setup': {
+      if (words[1] === 'status') {
+        allowed(flags, ['profile', 'state-dir']);
+        const result = await requestSession({ profileName: flags.profile ?? 'cloud', stateDir, action: 'status' });
+        print(result ?? { state: 'not-running', profile: flags.profile ?? 'cloud', next: 'Run setup to open the connection form.' });
+        return 0;
+      }
+      if (words.length !== 1) throw new ExplorerError('INVALID_COMMAND', 'Use setup or setup status.');
+      allowed(flags, ['profile', 'state-dir', 'port', 'host', 'public-url', 'demo']);
+      if (flags.demo && flags.profile) throw new ExplorerError('CONFLICTING_MODE', 'Use either a live profile or --demo.');
+      if (flags.port && !/^\d{1,5}$/.test(flags.port)) throw new ExplorerError('INVALID_PORT', 'Provide a valid listener port.');
+      const { startSetup } = await import('./setup-server.mjs');
+      const setup = await startSetup({ profileName: flags.demo ? 'demo' : (flags.profile ?? 'cloud'), stateDir,
+        port: flags.port ? Number(flags.port) : 3000, host: flags.host ?? '127.0.0.1',
+        publicUrl: flags['public-url'], mode: flags.demo ? 'synthetic' : 'live' });
+      print({ state: 'form-ready', profile: setup.profileName, mode: setup.mode, url: setup.url,
+        expiresAt: setup.expiresAt, apiKeyStorage: 'session-memory', next: 'Open the form, enter the connection details, and select Connect and discover.' });
+      if (setup.server) {
+        for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
+          setup.close().finally(() => { process.exitCode = signal === 'SIGINT' ? 130 : 143; });
+        });
+      }
+      return 0;
+    }
     case 'connect': {
       allowed(flags, ['profile', 'state-dir', 'plan']);
+      if (!flags.plan) {
+        const session = await requestSession({ profileName: flags.profile ?? 'cloud', stateDir, action: 'discover' });
+        if (session !== null) { print(session); return 0; }
+      }
       print(await connect({ name: flags.profile ?? 'cloud', stateDir, plan: Boolean(flags.plan) }));
       return 0;
     }
@@ -116,6 +149,10 @@ export async function runCli(args, { print = value => console.log(typeof value =
     case 'discover': {
       allowed(flags, ['profile', 'state-dir', 'plan', 'demo']);
       if (flags.demo && flags.profile) throw new ExplorerError('CONFLICTING_MODE', 'Use either a live profile or --demo.');
+      if (!flags.demo && !flags.plan) {
+        const session = await requestSession({ profileName: required(flags, 'profile'), stateDir, action: 'discover' });
+        if (session !== null) { print(session); return 0; }
+      }
       const profile = flags.demo ? DEMO_PROFILE : await loadProfile(required(flags, 'profile'), stateDir);
       const catalog = await loadCatalog();
       if (flags.plan) { print({ ...discoveryPlan(profile, catalog), synthetic: Boolean(flags.demo) }); return 0; }
@@ -128,8 +165,11 @@ export async function runCli(args, { print = value => console.log(typeof value =
       const catalog = await loadCatalog();
       const operation = catalog.capabilities.find(item => item.id === required(flags, 'operation'));
       if (!operation) throw new ExplorerError('CAPABILITY_NOT_FOUND', 'The capability identifier is not in this release.');
+      const params = await inputJson(flags.params), query = await inputJson(flags.query);
+      const session = await requestSession({ profileName: required(flags, 'profile'), stateDir, action: 'read', operationId: operation.id, params, query });
+      if (session !== null) { print(session); return 0; }
       const profile = await loadProfile(required(flags, 'profile'), stateDir);
-      print(await readOperation({ profile, operation, params: await inputJson(flags.params), query: await inputJson(flags.query) }));
+      print(await readOperation({ profile, operation, params, query }));
       return 0;
     }
     default: throw new ExplorerError('INVALID_COMMAND', 'Unknown command. Run help for supported commands.');

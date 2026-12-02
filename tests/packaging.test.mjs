@@ -23,20 +23,25 @@ test('ZIP preserves hidden manifests, contents, and excludes customer state', as
   assert.ok(found.includes('PHONE-START.md'));
   assert.ok(found.includes('skills/systrack-explorer/scripts/cloud.mjs'));
   assert.ok(found.includes('skills/systrack-explorer/scripts/connection.mjs'));
+  assert.ok(found.includes('skills/systrack-explorer/scripts/setup-server.mjs'));
+  assert.ok(found.includes('skills/systrack-explorer/scripts/session.mjs'));
+  assert.ok(found.includes('skills/systrack-explorer/assets/setup/index.html'));
+  assert.ok(found.includes('skills/systrack-explorer/assets/setup/app.js'));
+  assert.ok(found.includes('skills/systrack-explorer/assets/setup/style.css'));
   assert.ok(found.includes('scripts/validate.mjs'));
   assert.ok(found.includes('tests/packaging.test.mjs'));
   assert.ok(!found.some(f => /^profiles\/|^dist\/|\.local\.json$|^\.env$/.test(f)));
   assert.deepEqual(zip(entries), bytes);
 });
 
-test('release refuses private state nested under an otherwise included skill', async () => {
+for (const privateDirectory of ['profiles', 'sessions']) test(`release refuses private ${privateDirectory} nested under an otherwise included skill`, async () => {
   const target = await mkdtemp(join(tmpdir(), 'systrack-explorer-package-'));
   for (const entry of await releaseFiles()) {
     const path = join(target, entry.name);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, entry.data);
   }
-  const privatePath = join(target, 'skills/systrack-explorer/profiles/customer.json');
+  const privatePath = join(target, 'skills/systrack-explorer', privateDirectory, 'customer.json');
   await mkdir(dirname(privatePath), { recursive: true });
   await writeFile(privatePath, '{"syntheticPrivateState":true}');
   await assert.rejects(releaseFiles(target), /Private state or credentials cannot be packaged/);

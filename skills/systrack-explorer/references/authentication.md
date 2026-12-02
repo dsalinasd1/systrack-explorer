@@ -1,14 +1,14 @@
 # Connection and credentials
 
-Use the exact SysTrack API origin and expected tenant UUID provided for the intended environment. Explorer stores a credential reference and resolves its value from the tool process environment. A browser sign-in, gateway account, or unrelated API key is not interchangeable with that configured credential.
+Use the exact SysTrack API origin and expected tenant UUID provided for the intended environment. The default [guided connection form](setup.md) sends the API key directly to the running server and keeps it in that session's memory. A private session token lets the CLI perform reviewed reads without receiving the SysTrack key. Reconnect after the session stops or expires. Do not publish session files or form links.
 
-For Codex Cloud, follow [cloud startup](cloud.md): configure the origin and tenant UUID as normal variables, supply the API key as an HTTP/network secret for the exact host, and use `scripts/cloud.mjs` for live commands. The proxy supplies the real key on matching HTTPS requests; the program receives a placeholder. The local setup below uses a key made available directly to the tool process.
+As an alternative, Explorer can resolve a credential reference from the tool process environment. For Codex Cloud's host-managed secret option, follow [cloud startup](cloud.md#host-managed-secrets-alternative). A browser sign-in, gateway account, or unrelated API key is not interchangeable with the intended SysTrack credential. The manual setup below uses a key made available directly to the tool process.
 
 ## Beta connection
 
 The executable beta uses a SysTrack API key for reviewed GET operations. Prefer a SysTrack Read-Only key for discovery. A Read/Write key may be accepted by the upstream read contract, but the beta does not turn it into mutation capability.
 
-Configure the key through the host's secret facility or environment injection, then supply its variable name to `init --key-env`. Never paste a real key in chat or put it in JSON, command-line arguments, examples, source control, or release archives. Make sure the variable is available to the process running Explorer; a variable set in another terminal may not be inherited by the orchestrator.
+For manual setup, configure the key through the host's secret facility or environment injection, then supply its variable name to `init --key-env`. Never paste a real key in chat or save it in JSON files, command-line arguments, examples, source control, or release archives. Make sure the variable is available to the process running Explorer; a variable set in another terminal may not be inherited by the orchestrator.
 
 `init` stores the profile. Discovery performs an authenticated identity read and compares the returned identity with the expected tenant. A mismatch stops the discovery. Do not change the expected tenant merely to make a mismatch pass; resolve the intended origin, tenant, and credential.
 

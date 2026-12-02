@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <meta name="color-scheme" content="light">
+    <title>Connect SysTrack · SysTrack Explorer</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="setup-shell">
+      <header class="brand">
+        <span class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>SysTrack <strong>Explorer</strong></span>
+        <span class="beta-tag">Beta</span>
+      </header>
+
+      <div class="intro">
+        <p class="eyebrow" id="mode-label">Secure connection</p>
+        <h1>Connect SysTrack</h1>
+        <p class="intro-copy" id="intro-copy">Your tenant. Your data. Ready for Codex.</p>
+      </div>
+
+      <section class="setup-card" aria-label="SysTrack connection setup">
+        <div id="loading-panel" class="state-panel compact-panel">
+          <span class="spinner" aria-hidden="true"></span>
+          <h2>Opening your setup session</h2>
+          <p>Checking that this connection link is ready.</p>
+        </div>
+
+        <form id="connection-form" novalidate hidden>
+          <div id="demo-notice" class="demo-notice" hidden>
+            <span class="small-label">Synthetic demo</span>
+            <h2>Explore the connection flow</h2>
+            <p>This demo uses example data and makes no SysTrack requests. No API key is needed.</p>
+          </div>
+
+          <fieldset id="credential-fields">
+            <legend class="visually-hidden">Your SysTrack connection details</legend>
+            <p class="form-intro">Enter your connection details to discover what your tenant can answer.</p>
+
+            <div class="field">
+              <label for="base-url">SysTrack API URL</label>
+              <input id="base-url" name="baseUrl" type="url" inputmode="url" placeholder="https://your-systrack-host.example" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="base-url-hint base-url-error">
+              <p id="base-url-hint" class="field-hint">The HTTPS origin, without an application path.</p>
+              <p id="base-url-error" class="field-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="tenant-id">Tenant ID</label>
+              <input id="tenant-id" name="tenantId" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="tenant-id-hint tenant-id-error">
+              <p id="tenant-id-hint" class="field-hint">The UUID for the tenant you want to connect.</p>
+              <p id="tenant-id-error" class="field-error" hidden></p>
+            </div>
+
+            <div class="field last-field">
+              <label for="api-key">API key</label>
+              <div class="password-field">
+                <input id="api-key" name="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="api-key-hint api-key-error">
+                <button id="reveal-key" class="reveal-button" type="button" aria-controls="api-key" aria-pressed="false" aria-label="Show API key">Show</button>
+              </div>
+              <p id="api-key-hint" class="field-hint">Use a SysTrack Read-Only key.</p>
+              <p id="api-key-error" class="field-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <button id="connect-button" class="primary-button" type="submit"><span id="connect-label">Connect &amp; discover</span><span aria-hidden="true">↗</span></button>
+          <p id="session-note" class="session-note">Your key stays in this running session. Re-enter it after a restart. It is never saved in browser storage.</p>
+        </form>
+
+        <div id="progress-panel" class="state-panel" aria-busy="true" hidden>
+          <span class="status-symbol progress-symbol" aria-hidden="true"><span class="spinner"></span></span>
+          <p class="small-label">Discovery in progress</p>
+          <h2 id="progress-title" tabindex="-1">Getting to know your tenant</h2>
+          <p id="progress-copy">Keep this page open while Explorer checks your connection and reads available metadata.</p>
+          <ul class="discovery-list" aria-label="Discovery includes">
+            <li>Verify the tenant identity</li>
+            <li>Discover accessible data and capabilities</li>
+            <li>Prepare the graph for Codex</li>
+          </ul>
+          <p class="quiet-note">Discovery uses reviewed read operations. It does not run remote actions.</p>
+        </div>
+
+        <div id="success-panel" class="state-panel" hidden>
+          <span class="status-symbol success-symbol" aria-hidden="true">✓</span>
+          <p class="small-label" id="success-label">Live connection</p>
+          <h2 id="success-title" tabindex="-1">SysTrack is connected</h2>
+          <p id="success-copy">Discovery is complete. Codex can explain the available data and any access gaps.</p>
+          <dl class="connection-details">
+            <div id="result-origin-row"><dt>API origin</dt><dd id="result-origin"></dd></div>
+            <div id="result-tenant-row"><dt>Tenant ID</dt><dd id="result-tenant" class="mono-value"></dd></div>
+            <div id="result-profile-row"><dt>Profile</dt><dd id="result-profile"></dd></div>
+          </dl>
+          <div class="return-note">
+            <strong>Return to Codex and ask your question</strong>
+            <p id="return-copy">Your discovery results are ready in this session. You can close this page.</p>
+          </div>
+        </div>
+
+        <div id="error-panel" class="state-panel" hidden>
+          <span class="status-symbol error-symbol" aria-hidden="true">!</span>
+          <p class="small-label">Connection needs attention</p>
+          <h2 id="error-title" tabindex="-1">Let's try that again</h2>
+          <p id="error-copy"></p>
+          <button id="retry-button" class="primary-button" type="button">Try again</button>
+          <p id="error-note" class="quiet-note">Your API key has been cleared from the form.</p>
+        </div>
+      </section>
+
+      <p class="page-footer">Powered by your orchestrator. Connected directly to SysTrack.</p>
+      <p id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p class="noscript-notice">Enable JavaScript to use this connection form, or return to Codex for another setup method.</p></noscript>
+    </main>
+  </body>
+</html>

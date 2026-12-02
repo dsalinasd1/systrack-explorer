@@ -1,19 +1,14 @@
 # Start with SysTrack Explorer
 
-Start as a new user: do not assume previous conversations, an installed skill, an existing cloud environment, or any saved tenant connection. Obtain the package from [the public repository](https://github.com/dsalinasd1/systrack-explorer) or its releases. Reading or downloading it requires no GitHub account. Use the supplied files if the package is already present.
+When a user asks to set up this package, launch its connection form. Assume a fresh account with no installed skill, previous conversation, saved tenant profile, or GitHub connection.
 
-For phone use, follow [PHONE-START.md](PHONE-START.md). The orchestrator must actually have a cloud workspace, the package files, and command execution before running setup. An ordinary chat attachment alone does not establish these capabilities. Fresh-account phone onboarding has not yet been validated end to end.
+1. Obtain this public package if it is not already present, then read [the shared skill](skills/systrack-explorer/SKILL.md).
+2. Follow [guided setup](skills/systrack-explorer/references/setup.md). Prepare Node.js 24, find the host's authenticated HTTPS preview for phone use, start the included form server, and open the returned link. Perform these steps yourself; do not hand the user shell commands or environment-variable instructions.
+3. The user enters their URL, tenant UUID, and API key in the form. The tool verifies identity and runs discovery. The key stays in the running tool's memory and is not supplied in chat.
+4. Check `setup status`, read the profile's `READINESS.md`, and answer questions from the reference graph plus observed tenant evidence. Report permission gaps and unknowns accurately.
 
-In Codex Cloud, read [cloud startup](skills/systrack-explorer/references/cloud.md) and use the cloud launcher for live requests. The orchestrator performs the setup; the user enters their own connection settings through the host UI.
+If cloud execution or an authenticated preview is unavailable, identify the specific host requirement and facilitate its supported setup. Do not invent a preview URL, present cloud localhost as a phone link, or claim that a package download establishes a live connection.
 
-Use [the SysTrack Explorer skill](skills/systrack-explorer/SKILL.md) as the operating guide. Read only the references relevant to the current task; use graph and catalog lookup to find detailed capabilities.
+The user-facing one-line prompt is in [PHONE-START.md](PHONE-START.md). The host supplies all reasoning; Explorer makes no AI calls and requires no hosted gateway. Its server executes only the same reviewed reads as the CLI.
 
-1. Run `node skills/systrack-explorer/scripts/explorer.mjs doctor` to inspect runtime readiness.
-2. Run `node skills/systrack-explorer/scripts/explorer.mjs discover --demo` to see synthetic discovery output without credentials.
-3. For live work, identify the user's intended tenant, API origin, and credential reference. Follow [authentication](skills/systrack-explorer/references/authentication.md); request API-key entry only through secure settings.
-4. Locally, initialize a profile and inspect `discover --plan`. In Codex Cloud, inspect `cloud.mjs connect --plan` after configuration. Run the requested discovery and verify the returned tenant identity.
-5. Read that profile's `READINESS.md` and use the reference graph plus its tenant observations to plan the user's task.
-
-The host orchestrator supplies reasoning and tool execution. Explorer makes no AI calls. It requires no gateway. The beta provides discovery and reviewed read operations; remote actions are described and cataloged but are not executed by its CLI.
-
-Install instructions and command examples are in [README.md](README.md).
+For reference-only questions or a configured connection, use the relevant skill workflow directly. Manual profile setup and host-managed secrets remain available for users who ask for them; see [README.md](README.md).

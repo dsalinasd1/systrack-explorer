@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-beta.4 — 2026-12-02
+
+- Guided connection form for a one-line Codex setup instruction: enter the SysTrack URL, tenant UUID, and API key, then verify identity and run discovery.
+- API keys stay in the running server's memory. A private session token lets existing CLI reads and discovery use that connection; no key is saved to a profile or source file.
+- Phone onboarding uses the host's authenticated HTTPS preview. Local setup uses loopback. The form includes progress, actionable failures, retry, and a synthetic demo.
+- Session expiry, origin and token checks, bounded requests, and the existing reviewed operation allowlist protect the setup and read flow. Session files are excluded from release archives.
+- The host still supplies cloud execution and preview access. A new user's live phone connection must be verified in that environment.
+
 ## 0.1.0-beta.3 — 2026-12-02
 
 - Public distribution and onboarding for a fresh Codex account, using one repository link without requiring the recipient to connect GitHub.
