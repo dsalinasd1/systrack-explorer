@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { VERSION, ExplorerError, DEFAULT_STATE_DIR, initProfile, loadProfile, loadCatalog, loadReferenceGraph, loadEnvironmentGraph,
   discover, discoveryPlan, readOperation, doctor, routeForOperation } from './runtime.mjs';
 import { DEMO_PROFILE, DEMO_ENV, demoFetch } from './demo.mjs';
@@ -16,6 +17,7 @@ Commands (Node.js 22 or newer):
   setup [--profile NAME] [--state-dir DIR] [--port PORT] [--host ADDRESS] [--public-url HTTPS_PREVIEW_ORIGIN]
   setup --demo [--state-dir DIR] [--port PORT]
   setup status [--profile NAME] [--state-dir DIR]
+  setup wait [--profile NAME] [--state-dir DIR] [--timeout-seconds SECONDS]
   connect [--profile NAME] [--state-dir DIR] [--plan]
   init --profile NAME --base-url HTTPS_ORIGIN --tenant-id UUID --key-env ENV_NAME [--state-dir DIR]
   catalog search TERM
@@ -75,13 +77,26 @@ export async function runCli(args, { print = value => console.log(typeof value =
   const stateDir = flags['state-dir'] ?? DEFAULT_STATE_DIR;
   switch (words[0]) {
     case 'setup': {
-      if (words[1] === 'status') {
-        allowed(flags, ['profile', 'state-dir']);
-        const result = await requestSession({ profileName: flags.profile ?? 'cloud', stateDir, action: 'status' });
-        print(result ?? { state: 'not-running', profile: flags.profile ?? 'cloud', next: 'Run setup to open the connection form.' });
-        return 0;
+      if (words[1] === 'status' || words[1] === 'wait') {
+        const waiting = words[1] === 'wait';
+        allowed(flags, ['profile', 'state-dir', ...(waiting ? ['timeout-seconds'] : [])]);
+        const seconds = Number(flags['timeout-seconds'] ?? 900);
+        if (waiting && (!Number.isInteger(seconds) || seconds < 1 || seconds > 1800)) throw new ExplorerError('INVALID_TIMEOUT', 'Use a wait timeout from 1 to 1800 seconds.');
+        const deadline = performance.now() + seconds * 1000;
+        while (true) {
+          const result = await requestSession({ profileName: flags.profile ?? 'cloud', stateDir, action: 'status', timeoutMs: 5000 });
+          if (!result || !waiting || result.state === 'connected' || result.state === 'error') {
+            print(result ?? { state: 'not-running', profile: flags.profile ?? 'cloud', next: 'Run setup to open the connection form.' });
+            return waiting && result?.state !== 'connected' ? 1 : 0;
+          }
+          if (performance.now() >= deadline) {
+            print({ state: 'waiting', profile: flags.profile ?? 'cloud', next: 'The form session is still open. Use setup wait or setup status to continue.' });
+            return 2;
+          }
+          await delay(500);
+        }
       }
-      if (words.length !== 1) throw new ExplorerError('INVALID_COMMAND', 'Use setup or setup status.');
+      if (words.length !== 1) throw new ExplorerError('INVALID_COMMAND', 'Use setup, setup status, or setup wait.');
       allowed(flags, ['profile', 'state-dir', 'port', 'host', 'public-url', 'demo']);
       if (flags.demo && flags.profile) throw new ExplorerError('CONFLICTING_MODE', 'Use either a live profile or --demo.');
       if (flags.port && !/^\d{1,5}$/.test(flags.port)) throw new ExplorerError('INVALID_PORT', 'Provide a valid listener port.');

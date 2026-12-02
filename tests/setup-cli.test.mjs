@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { mkdtemp, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { setTimeout as wait } from 'node:timers/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { install } from '../scripts/install.mjs';
 
 const execute = promisify(execFile);
@@ -47,17 +47,16 @@ test('a copied skill launches the form and supports session reads with no creden
   const page = await fetch(origin);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Connect SysTrack/);
+  const run = async args => JSON.parse((await execute(process.execPath, [cloud, ...args, '--state-dir', stateDir],
+    { cwd, env, timeout: 10_000, windowsHide: true })).stdout);
+  let waitFinished = false;
+  const waitingForForm = run(['setup', 'wait', '--profile', 'demo', '--timeout-seconds', '5']).then(value => { waitFinished = true; return value; });
+  await delay(200);
+  assert.equal(waitFinished, false);
   const submitted = await fetch(origin + '/api/connect', { method: 'POST', headers: { 'Content-Type': 'application/json',
     Origin: origin, 'X-Setup-Token': token }, body: '{}' });
   assert.equal(submitted.status, 202);
-  const run = async args => JSON.parse((await execute(process.execPath, [cloud, ...args, '--state-dir', stateDir],
-    { cwd, env, timeout: 10_000, windowsHide: true })).stdout);
-  let status;
-  for (let tries = 0; tries < 20; tries++) {
-    status = await run(['setup', 'status', '--profile', 'demo']);
-    if (status.state !== 'connecting') break;
-    await wait(20);
-  }
+  const status = await waitingForForm;
   assert.equal(status.state, 'connected', JSON.stringify(status));
   assert.equal(status.result.mode, 'synthetic');
   const read = await run(['read', '--profile', 'demo', '--operation', 'observed:tenant-identity']);

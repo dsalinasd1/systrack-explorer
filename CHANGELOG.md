@@ -3,6 +3,7 @@
 ## 0.1.0-beta.4 — 2026-12-02
 
 - Guided connection form for a one-line Codex setup instruction: enter the SysTrack URL, tenant UUID, and API key, then verify identity and run discovery.
+- The orchestrator can wait for form completion and resume automatically with the discovery result, without asking the user to trigger another chat turn.
 - API keys stay in the running server's memory. A private session token lets existing CLI reads and discovery use that connection; no key is saved to a profile or source file.
 - Phone onboarding uses the host's authenticated HTTPS preview. Local setup uses loopback. The form includes progress, actionable failures, retry, and a synthetic demo.
 - Session expiry, origin and token checks, bounded requests, and the existing reviewed operation allowlist protect the setup and read flow. Session files are excluded from release archives.

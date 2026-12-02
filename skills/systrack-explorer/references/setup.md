@@ -20,13 +20,15 @@ If no authenticated HTTPS preview is configured, use the host's supported previe
 
 ## Continue after the form
 
-Check the result without seeing the key:
+After opening or linking the form, wait for its result without seeing the key. Keep this command in a host session that can yield output, so the user can fill in the form and the orchestrator resumes automatically:
 
 ```text
-node <skill-directory>/scripts/cloud.mjs setup status
+node <skill-directory>/scripts/cloud.mjs setup wait
 ```
 
-Wait for `state: connected`; otherwise report the actual error or missing input. Read the returned discovery result and the profile's `READINESS.md`. A successful connection can still have permission-blocked or unverified capabilities; report those limits. Then answer the user's SysTrack questions.
+The wait ends with the discovery result when the form connects, or with a safe error that can be resolved. Its default timeout is 15 minutes; a timeout leaves the form running and can be resumed with another wait. `setup status` provides an immediate check. Do not require the user to send an additional chat message just to trigger the status check.
+
+Continue when `state: connected`; otherwise report the actual error or missing input. Read the returned discovery result and the profile's `READINESS.md`. A successful connection can still have permission-blocked or unverified capabilities; report those limits. Then answer the user's SysTrack questions.
 
 On a network failure, use the validated `baseUrl` in setup status to check the host's outbound policy and proxy configuration. If the intended SysTrack hostname is missing, use the host's supported configuration request to add that exact destination, preserving existing grants and completing any required host review. Test after the change, then have the user retry the form; failed setup clears the key. Do not ask the user to repeat configuration that status already supplies, request unrestricted internet access, disable TLS, or guess a different tenant origin.
 
