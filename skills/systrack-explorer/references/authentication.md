@@ -2,6 +2,8 @@
 
 Use the exact SysTrack API origin and expected tenant UUID provided for the intended environment. Explorer stores a credential reference and resolves its value from the tool process environment. A browser sign-in, gateway account, or unrelated API key is not interchangeable with that configured credential.
 
+For Codex Cloud, follow [cloud startup](cloud.md): configure the origin and tenant UUID as normal variables, supply the API key as an HTTP/network secret for the exact host, and use `scripts/cloud.mjs` for live commands. The proxy supplies the real key on matching HTTPS requests; the program receives a placeholder. The local setup below uses a key made available directly to the tool process.
+
 ## Beta connection
 
 The executable beta uses a SysTrack API key for reviewed GET operations. Prefer a SysTrack Read-Only key for discovery. A Read/Write key may be accepted by the upstream read contract, but the beta does not turn it into mutation capability.

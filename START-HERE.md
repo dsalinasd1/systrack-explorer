@@ -1,5 +1,7 @@
 # Start with SysTrack Explorer
 
+For phone use, follow [PHONE-START.md](PHONE-START.md) in a Codex Cloud task. The orchestrator runs the setup and discovery commands. For an existing cloud task, read [cloud startup](skills/systrack-explorer/references/cloud.md) and use the cloud launcher for live requests.
+
 Use [the SysTrack Explorer skill](skills/systrack-explorer/SKILL.md) as the operating guide. Read only the references relevant to the current task; use graph and catalog lookup to find detailed capabilities.
 
 1. Run `node skills/systrack-explorer/scripts/explorer.mjs doctor` to inspect runtime readiness.

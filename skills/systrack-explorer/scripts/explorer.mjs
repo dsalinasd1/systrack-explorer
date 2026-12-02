@@ -5,12 +5,14 @@ import { resolve } from 'node:path';
 import { VERSION, ExplorerError, DEFAULT_STATE_DIR, initProfile, loadProfile, loadCatalog, loadReferenceGraph, loadEnvironmentGraph,
   discover, discoveryPlan, readOperation, doctor, routeForOperation } from './runtime.mjs';
 import { DEMO_PROFILE, DEMO_ENV, demoFetch } from './demo.mjs';
+import { connect } from './connection.mjs';
 
 const HELP = `SysTrack Explorer ${VERSION}
 
 Commands (Node.js 22 or newer):
   help
   doctor
+  connect [--profile NAME] [--state-dir DIR] [--plan]
   init --profile NAME --base-url HTTPS_ORIGIN --tenant-id UUID --key-env ENV_NAME [--state-dir DIR]
   catalog search TERM
   catalog show OPERATION_ID
@@ -20,6 +22,7 @@ Commands (Node.js 22 or newer):
   read --profile NAME --operation OPERATION_ID [--params JSON_FILE] [--query JSON_FILE] [--state-dir DIR]
 
 Credentials are read only from the named environment variable. Never pass a key as a CLI argument.
+connect reads SYSTRACK_BASE_URL, SYSTRACK_TENANT_ID, and SYSTRACK_API_KEY from host settings; its default profile is cloud.
 The default private state directory is ~/.systrack-explorer. Discovery does not execute actions or invoke AI.
 The demo is fully synthetic, requires no credentials, and makes no network requests.
 `;
@@ -66,6 +69,11 @@ export async function runCli(args, { print = value => console.log(typeof value =
   if (Number(process.versions.node.split('.')[0]) < 22) throw new ExplorerError('UNSUPPORTED_NODE', 'Install Node.js 22 or newer.');
   const stateDir = flags['state-dir'] ?? DEFAULT_STATE_DIR;
   switch (words[0]) {
+    case 'connect': {
+      allowed(flags, ['profile', 'state-dir', 'plan']);
+      print(await connect({ name: flags.profile ?? 'cloud', stateDir, plan: Boolean(flags.plan) }));
+      return 0;
+    }
     case 'doctor': {
       allowed(flags, []);
       const result = await doctor(); print(result); return result.ready ? 0 : 1;

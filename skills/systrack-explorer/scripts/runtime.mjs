@@ -4,7 +4,7 @@ import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 
-export const VERSION = '0.1.0-beta.1';
+export const VERSION = '0.1.0-beta.2';
 export const SKILL_ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const DEFAULT_STATE_DIR = join(homedir(), '.systrack-explorer');
 const UUID = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;

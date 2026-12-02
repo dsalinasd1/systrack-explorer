@@ -20,6 +20,9 @@ test('ZIP preserves hidden manifests, contents, and excludes customer state', as
   assert.ok(found.includes('.claude-plugin/plugin.json'));
   assert.ok(found.includes('.codex-plugin/plugin.json'));
   assert.ok(found.includes('skills/systrack-explorer/SKILL.md'));
+  assert.ok(found.includes('PHONE-START.md'));
+  assert.ok(found.includes('skills/systrack-explorer/scripts/cloud.mjs'));
+  assert.ok(found.includes('skills/systrack-explorer/scripts/connection.mjs'));
   assert.ok(found.includes('scripts/validate.mjs'));
   assert.ok(found.includes('tests/packaging.test.mjs'));
   assert.ok(!found.some(f => /^profiles\/|^dist\/|\.local\.json$|^\.env$/.test(f)));

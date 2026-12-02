@@ -1,6 +1,6 @@
 {
   "name": "systrack-explorer",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "SysTrack knowledge, capability graph, and tenant discovery for your existing orchestrator.",
   "author": { "name": "dsalinasd1" },
   "skills": "./skills/",

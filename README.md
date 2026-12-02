@@ -1,12 +1,18 @@
 # SysTrack Explorer
 
-**Beta 0.1.0-beta.1** · A portable SysTrack knowledge, capability graph, and discovery toolkit for Codex, Claude Code, and other tool-capable orchestrators.
+**Beta 0.1.0-beta.2** · A portable SysTrack knowledge, capability graph, and discovery toolkit for Codex, Claude Code, and other tool-capable orchestrators.
 
 Your chosen orchestrator supplies the reasoning. Explorer supplies SysTrack architecture, API evidence, credential guidance, a searchable reference graph, and deterministic local tools. It connects directly to the configured SysTrack tenant. It has no model dependency or hosted gateway requirement.
 
 The beta supports reference lookup, synthetic discovery, tenant identity checks, bounded discovery reads, and selected direct reads. It catalogs remote-action capabilities and their workflow; **the beta CLI does not execute automations or configuration changes**. The shipped reference is broader than its executable adapter coverage.
 
-## Try the beta
+## Use it from your phone
+
+Open **Codex** on mobile, choose a cloud environment, and ask it to clone `dsalinasd1/systrack-explorer` and follow [PHONE-START.md](PHONE-START.md). Codex runs the tools; you supply the SysTrack connection settings through secure environment settings and use the conversation. A PC or phone terminal is not required.
+
+The [phone and cloud guide](PHONE-START.md) covers first use, a reusable published environment, and the secure API-key setup. This repository prepares the toolkit; it does not automatically create a Codex Cloud environment. Live cloud commands use the included `cloud.mjs` launcher so requests use the cloud proxy.
+
+## Try the beta locally
 
 Requirements: Node.js 22 or later, a terminal, and an orchestrator that can read local files and execute tools. No runtime package installation is required.
 
@@ -45,6 +51,8 @@ Have the intended SysTrack API origin, expected tenant UUID, and a suitable API 
 The live beta adapter requires API-key authentication and the observed `/api/access` identity response. Integrated Windows authentication and other on-premises authentication methods are not implemented in this release; on-premises architecture remains covered in the reference material.
 
 Supply the key to the tool process through a host secret facility or environment variable named `SYSTRACK_API_KEY`. **Do not paste keys into a chat, source file, profile, or command-line argument.** The following command stores only the environment-variable name:
+
+For Codex Cloud, use an HTTP/network secret and the [cloud connection procedure](skills/systrack-explorer/references/cloud.md). The commands below describe local setup.
 
 ```text
 node skills/systrack-explorer/scripts/explorer.mjs init --profile my-tenant --base-url https://your-systrack-origin.example --tenant-id YOUR-TENANT-UUID --key-env SYSTRACK_API_KEY

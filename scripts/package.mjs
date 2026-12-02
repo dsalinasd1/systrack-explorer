@@ -6,7 +6,7 @@ import { dirname, resolve, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const allow = ['plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.gitignore', '.gitattributes', 'package.json', 'README.md', 'START-HERE.md', 'CHANGELOG.md', 'AGENTS.md', 'CLAUDE.md', 'examples', 'skills', 'scripts', 'tests'];
+const allow = ['plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.gitignore', '.gitattributes', 'package.json', 'README.md', 'START-HERE.md', 'PHONE-START.md', 'CHANGELOG.md', 'AGENTS.md', 'CLAUDE.md', 'examples', 'skills', 'scripts', 'tests'];
 export async function releaseFiles(root = ROOT) {
   const entries = [];
   async function walk(path) {

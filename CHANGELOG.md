@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.2 — 2026-12-02
+
+- Phone-first Codex Cloud setup guide and a reusable startup prompt; the host runs the tools while the phone supplies the interface.
+- One `connect` command reads saved host settings, initializes a private profile, verifies tenant identity, and refreshes discovery. Existing profiles cannot silently switch tenants.
+- Self-contained cloud launcher enables Node's inherited network proxy support for host-managed HTTP secrets, preserving proxy exclusions and certificate trust settings.
+- Synthetic validation of connection setup and proxy routing. A real cloud environment still requires host setup and a live tenant check; this release does not provision one.
+
 ## 0.1.0-beta.1 — 2026-12-02
 
 Initial SysTrack Explorer beta:
