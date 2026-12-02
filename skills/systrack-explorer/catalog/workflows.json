@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "workflows": [
+    {
+      "id": "workflow:configure:agent-command-dispatch",
+      "title": "Configure: agent command dispatch",
+      "capabilityIds": [
+        "observed:16ba098a3799e911ed9a"
+      ],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:global-recondense",
+      "title": "Configure: global recondense",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:system-view-definition",
+      "title": "Configure: system view definition",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:view-sql-validation",
+      "title": "Configure: view sql validation",
+      "capabilityIds": [
+        "observed:ec3748bcc21316ab6526"
+      ],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:view-role-binding",
+      "title": "Configure: view role binding",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:configuration-role-composition",
+      "title": "Configure: configuration role composition",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:online-agent-observability",
+      "title": "Configure: online agent observability",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:automation-action-builder",
+      "title": "Configure: automation action builder",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:configure:lock-and-authorization",
+      "title": "Configure: lock and authorization",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-static-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:problem-search-lifecycle",
+      "title": "SRE: problem search lifecycle",
+      "capabilityIds": [
+        "observed:8adcf16909018a4d0222",
+        "observed:534f6238a61477b5afa5",
+        "observed:11ff1296da68de214e09",
+        "observed:17e1c8610c49be0b841a",
+        "observed:82eee6a76fdb674bc3cc"
+      ],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:create-problem-from-sensor",
+      "title": "SRE: create problem from sensor",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:scope-and-targeting",
+      "title": "SRE: scope and targeting",
+      "capabilityIds": [
+        "observed:7ea4b39bb3378f309dd9",
+        "observed:eb26af41953a97374c1e",
+        "observed:e9c3cf041185ac702e12",
+        "observed:e7e6829f0632aa93a3b2"
+      ],
+      "unmappedRoutes": [
+        "GET /api/problems/{problemId}/systems/{platforms|os|locations|groups}"
+      ],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:take-action-eligibility",
+      "title": "SRE: take action eligibility",
+      "capabilityIds": [],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:take-action-execution",
+      "title": "SRE: take action execution",
+      "capabilityIds": [
+        "official:run-an-automation-on-one-or-more-systems",
+        "official:run-a-collection-extension-on-one-or-more-systems",
+        "observed:2ac2cbcea883ec3062a0",
+        "observed:20bd6b27b4e15ea54e58"
+      ],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:monitor-results",
+      "title": "SRE: monitor results",
+      "capabilityIds": [
+        "observed:22072594fdbbd99dcfe7",
+        "observed:3fb9aadc9c7489d36e62",
+        "observed:8faca574006aa63f0efe"
+      ],
+      "unmappedRoutes": [
+        "GET /api/toolhistory?problemId=...&startTime=...&endTime=..."
+      ],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:experience-impact",
+      "title": "SRE: experience impact",
+      "capabilityIds": [
+        "observed:cd06d18922b7410e1320",
+        "observed:4d8632e09f2f6ae12ab4",
+        "observed:038638731405d7c07250",
+        "observed:58c0b868836f3d1eabe9",
+        "observed:94ec07d5147380769659"
+      ],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    },
+    {
+      "id": "workflow:sre:anomaly-priority-triage",
+      "title": "SRE: anomaly priority triage",
+      "capabilityIds": [
+        "observed:5b14e70e2073b1461c53",
+        "observed:3e78b7aca2a3abee9da7",
+        "observed:94136effe8f6505db8a0",
+        "observed:2d069d91ad1a0ec60974",
+        "observed:2a3e0d8e1575f47dda3a"
+      ],
+      "unmappedRoutes": [],
+      "evidence": {
+        "sourceFile": "screens/native-sre-api-map.json",
+        "observedAt": "2026-11-22",
+        "kind": "static-workflow-analysis"
+      },
+      "status": "reference-only",
+      "executable": false
+    }
+  ]
+}

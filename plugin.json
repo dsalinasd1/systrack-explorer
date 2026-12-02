@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "systrack-explorer",
+  "version": "0.1.0-beta.1",
+  "description": "Discover a SysTrack tenant, explore its capability graph, and investigate data with your existing AI orchestrator.",
+  "author": { "name": "dsalinasd1" },
+  "repository": "https://github.com/dsalinasd1/systrack-explorer",
+  "keywords": ["systrack", "discovery", "capability-graph", "dex"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SysTrack Explorer",
+        "shortDescription": "Discover and query SysTrack",
+        "longDescription": "A portable beta with a reference capability graph, tenant discovery, bounded reads, and operational guidance. Uses the host AI and direct SysTrack access.",
+        "defaultPrompt": "Connect to my SysTrack environment and discover its available capabilities."
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.systrack-explorer/
+.demo-state/
+environment/
+profiles/
+captures/
+releases/
+*.local.json
+*.log
+.DS_Store
+Thumbs.db

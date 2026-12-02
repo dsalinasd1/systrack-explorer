@@ -1,0 +1,15 @@
+{
+  "name": "systrack-explorer",
+  "version": "0.1.0-beta.1",
+  "description": "Portable SysTrack knowledge, capability graph, and tenant discovery for AI orchestrators.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "bin": { "systrack-explorer": "skills/systrack-explorer/scripts/explorer.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate.mjs",
+    "package": "node scripts/package.mjs"
+  }
+}

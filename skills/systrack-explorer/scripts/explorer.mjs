@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { VERSION, ExplorerError, DEFAULT_STATE_DIR, initProfile, loadProfile, loadCatalog, loadReferenceGraph, loadEnvironmentGraph,
+  discover, discoveryPlan, readOperation, doctor, routeForOperation } from './runtime.mjs';
+import { DEMO_PROFILE, DEMO_ENV, demoFetch } from './demo.mjs';
+
+const HELP = `SysTrack Explorer ${VERSION}
+
+Commands (Node.js 22 or newer):
+  help
+  doctor
+  init --profile NAME --base-url HTTPS_ORIGIN --tenant-id UUID --key-env ENV_NAME [--state-dir DIR]
+  catalog search TERM
+  catalog show OPERATION_ID
+  graph neighbors NODE_ID [--profile NAME] [--state-dir DIR]
+  discover --profile NAME [--state-dir DIR] [--plan]
+  discover --demo [--state-dir DIR]
+  read --profile NAME --operation OPERATION_ID [--params JSON_FILE] [--query JSON_FILE] [--state-dir DIR]
+
+Credentials are read only from the named environment variable. Never pass a key as a CLI argument.
+The default private state directory is ~/.systrack-explorer. Discovery does not execute actions or invoke AI.
+The demo is fully synthetic, requires no credentials, and makes no network requests.
+`;
+
+function parseArgs(args) {
+  const flags = {};
+  const words = [];
+  const booleanFlags = new Set(['demo', 'plan', 'help', 'version']);
+  for (let index = 0; index < args.length; index++) {
+    const value = args[index];
+    if (!value.startsWith('--')) { words.push(value); continue; }
+    const name = value.slice(2);
+    if (Object.hasOwn(flags, name)) throw new ExplorerError('DUPLICATE_FLAG', 'Each flag may be supplied only once.');
+    if (booleanFlags.has(name)) flags[name] = true;
+    else {
+      if (index + 1 >= args.length || args[index + 1].startsWith('--')) throw new ExplorerError('MISSING_FLAG_VALUE', 'A flag is missing its value.');
+      flags[name] = args[++index];
+    }
+  }
+  return { flags, words };
+}
+
+function allowed(flags, names) {
+  if (Object.keys(flags).some(key => !names.includes(key))) throw new ExplorerError('UNKNOWN_FLAG', 'An unsupported flag was supplied. Run help for supported options.');
+}
+
+function required(flags, name) {
+  if (typeof flags[name] !== 'string' || !flags[name]) throw new ExplorerError('REQUIRED_ARGUMENT', `Provide --${name}.`);
+  return flags[name];
+}
+
+async function inputJson(path) {
+  if (!path) return {};
+  let text;
+  try { text = await readFile(path, 'utf8'); } catch { throw new ExplorerError('INPUT_FILE_UNREADABLE', 'A parameter/query JSON file could not be read.'); }
+  if (Buffer.byteLength(text) > 64 * 1024) throw new ExplorerError('INPUT_FILE_TOO_LARGE', 'Parameter/query files must be smaller than 64 KiB.');
+  try { return JSON.parse(text); } catch { throw new ExplorerError('INPUT_FILE_INVALID', 'A parameter/query file is not valid JSON.'); }
+}
+
+export async function runCli(args, { print = value => console.log(typeof value === 'string' ? value : JSON.stringify(value, null, 2)) } = {}) {
+  const { flags, words } = parseArgs(args);
+  if (flags.help || words[0] === 'help' || args.length === 0) { print(HELP); return 0; }
+  if (flags.version) { print(VERSION); return 0; }
+  if (Number(process.versions.node.split('.')[0]) < 22) throw new ExplorerError('UNSUPPORTED_NODE', 'Install Node.js 22 or newer.');
+  const stateDir = flags['state-dir'] ?? DEFAULT_STATE_DIR;
+  switch (words[0]) {
+    case 'doctor': {
+      allowed(flags, []);
+      const result = await doctor(); print(result); return result.ready ? 0 : 1;
+    }
+    case 'init': {
+      allowed(flags, ['profile', 'base-url', 'tenant-id', 'key-env', 'state-dir']);
+      print(await initProfile({ name: required(flags, 'profile'), baseUrl: required(flags, 'base-url'), tenantId: required(flags, 'tenant-id'), keyEnv: required(flags, 'key-env'), stateDir }));
+      return 0;
+    }
+    case 'catalog': {
+      allowed(flags, []);
+      const catalog = await loadCatalog();
+      if (words[1] === 'search') {
+        const term = words.slice(2).join(' ').toLowerCase();
+        if (!term) throw new ExplorerError('SEARCH_TERM_REQUIRED', 'Provide a capability search term.');
+        const matches = catalog.capabilities.filter(item => [item.id, item.title, item.family, item.path, item.locality, ...(item.auth ?? [])].some(value => String(value).toLowerCase().includes(term)));
+        print({ total: matches.length, shown: Math.min(matches.length, 50), capabilities: matches.slice(0, 50).map(item => ({ id: item.id, title: item.title, method: item.method,
+          path: item.path, support: item.support, internalOnly: item.internalOnly, aiDependency: item.aiDependency,
+          executableInBeta: (() => { try { routeForOperation(item); return true; } catch { return false; } })() })) });
+      } else if (words[1] === 'show' && words[2]) {
+        const operation = catalog.capabilities.find(item => item.id === words[2]);
+        if (!operation) throw new ExplorerError('CAPABILITY_NOT_FOUND', 'The capability identifier is not in this release.');
+        print({ ...operation, executableInBeta: (() => { try { routeForOperation(operation); return true; } catch { return false; } })() });
+      } else throw new ExplorerError('INVALID_COMMAND', 'Use catalog search TERM or catalog show OPERATION_ID.');
+      return 0;
+    }
+    case 'graph': {
+      allowed(flags, ['profile', 'state-dir']);
+      if (words[1] !== 'neighbors' || !words[2]) throw new ExplorerError('INVALID_COMMAND', 'Use graph neighbors NODE_ID.');
+      const graph = flags.profile ? await loadEnvironmentGraph(flags.profile, stateDir) : await loadReferenceGraph();
+      const node = graph.nodes.find(item => item.id === words[2]);
+      if (!node) throw new ExplorerError('NODE_NOT_FOUND', 'The node identifier is not in the reference graph.');
+      const edges = graph.edges.filter(item => item.source === node.id || item.target === node.id);
+      const visible = edges.slice(0, 200);
+      const ids = new Set(visible.flatMap(item => [item.source, item.target]));
+      print({ scope: graph.scope ?? 'reference', mode: graph.mode ?? 'reference', observedAt: graph.observedAt ?? null,
+        node, totalRelationships: edges.length, shownRelationships: visible.length, edges: visible, nodes: graph.nodes.filter(item => ids.has(item.id)) });
+      return 0;
+    }
+    case 'discover': {
+      allowed(flags, ['profile', 'state-dir', 'plan', 'demo']);
+      if (flags.demo && flags.profile) throw new ExplorerError('CONFLICTING_MODE', 'Use either a live profile or --demo.');
+      const profile = flags.demo ? DEMO_PROFILE : await loadProfile(required(flags, 'profile'), stateDir);
+      const catalog = await loadCatalog();
+      if (flags.plan) { print({ ...discoveryPlan(profile, catalog), synthetic: Boolean(flags.demo) }); return 0; }
+      print(await discover({ profile, catalog, referenceGraph: await loadReferenceGraph(), stateDir,
+        ...(flags.demo ? { mode: 'synthetic', clientOptions: { env: DEMO_ENV, fetchImpl: demoFetch } } : {}) }));
+      return 0;
+    }
+    case 'read': {
+      allowed(flags, ['profile', 'operation', 'params', 'query', 'state-dir']);
+      const catalog = await loadCatalog();
+      const operation = catalog.capabilities.find(item => item.id === required(flags, 'operation'));
+      if (!operation) throw new ExplorerError('CAPABILITY_NOT_FOUND', 'The capability identifier is not in this release.');
+      const profile = await loadProfile(required(flags, 'profile'), stateDir);
+      print(await readOperation({ profile, operation, params: await inputJson(flags.params), query: await inputJson(flags.query) }));
+      return 0;
+    }
+    default: throw new ExplorerError('INVALID_COMMAND', 'Unknown command. Run help for supported commands.');
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try { process.exitCode = await runCli(process.argv.slice(2)); }
+  catch (error) {
+    const safe = error instanceof ExplorerError ? { error: error.code, message: error.message, ...error.details }
+      : { error: 'LOCAL_ERROR', message: 'The operation could not complete. Check installation, file access, and available disk space.' };
+    console.error(JSON.stringify(safe)); process.exitCode = 1;
+  }
+}
